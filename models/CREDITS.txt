@@ -1,0 +1,6 @@
+vehicles.bin  — built from Kenney "Car Kit" (www.kenney.nl), Creative Commons Zero (CC0 1.0).
+people.bin    — built from Quaternius "Universal Animation Library" (quaternius.com), Creative Commons Zero (CC0 1.0).
+roads.bin     — street and bridge geometry © OpenStreetMap contributors, Open Database License (ODbL).
+trees.bin     — tree/shrub heights from Meta & WRI High Resolution Canopy Height Maps (CC BY 4.0); colours from USDA NAIP 2025.
+hi/, roofs.jpg, satellite.jpg — USDA NAIP 2025 aerial imagery (public domain), via Microsoft Planetary Computer.
+binfo.bin     — Overture Maps Foundation buildings, addresses and places (ODbL / CDLA Permissive 2.0).
