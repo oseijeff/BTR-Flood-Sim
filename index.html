@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f172a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <title>Baton Rouge flood simulator</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,500&display=swap" rel="stylesheet">
@@ -26,8 +27,16 @@ header p{margin:0;color:var(--mute);max-width:80ch;font-size:15.5px}
 h2{font-weight:600;font-size:20px;line-height:1.25;margin:0 0 10px}
 .main{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;padding-top:16px;padding-bottom:16px}
 @media(max-width:980px){.main{grid-template-columns:minmax(0,1fr)}}
-.viewer{position:relative;height:min(76vh,780px);min-height:440px;border-radius:12px;overflow:hidden;background:#cbd5e1;border:1px solid var(--line);touch-action:none}
-@media(max-width:600px){.viewer{height:72vh;min-height:400px;border-radius:10px}}
+.main.wrap{max-width:none;padding-left:8px;padding-right:8px}
+/* map full width; the controls sit below it in a row of groups */
+.main{grid-template-columns:minmax(0,1fr)!important}
+.main>.panel{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:6px 28px;align-items:start}
+.main>.panel>.grp>h2{margin-top:0!important}.main>.panel>.grp>label:first-child,.main>.panel>.grp>h2:first-child{margin-top:0}
+.main>.panel>.kpis,.main>.panel>.note{grid-column:1/-1}.main>.panel>.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr))!important}
+.viewer{position:relative;height:calc(100vh - 32px);min-height:560px;border-radius:12px;overflow:hidden;background:#cbd5e1;border:1px solid var(--line);touch-action:none}
+@media(max-width:600px){.viewer{height:82vh;min-height:400px;border-radius:10px}}
+body.bigmap{overflow:hidden}body.bigmap .viewer{position:fixed;inset:0;height:100vh;z-index:50;border:0;border-radius:0}
+body.bigmap .panel.side{display:none}
 #gl{position:absolute;inset:0;width:100%;height:100%;display:block}
 #labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .lb{position:absolute;left:0;top:0;white-space:nowrap;transform-origin:0 0;will-change:transform;font-size:12px;line-height:1;color:#1e293b;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 2px #fff}
@@ -68,7 +77,32 @@ h2{font-weight:600;font-size:20px;line-height:1.25;margin:0 0 10px}
  .tools{top:auto;bottom:60px;left:12px;right:auto;flex-direction:row;flex-wrap:wrap;padding:4px;gap:4px}
  .tools .icons.views{display:none}.tools .seg button,.tools .icons button{min-height:32px;font-size:12px;padding:0 8px}
  .modesbar .seg button{min-height:34px;font-size:12.5px;padding:0 9px}}
-#tip{position:absolute;display:none;padding:9px 11px;font-size:13px;line-height:1.45;max-width:250px;pointer-events:none;z-index:3}
+/* Google Earth style compass / zoom controls and status bar */
+.genav{left:12px;top:96px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 6px;border-radius:12px;background:rgba(255,255,255,.88);box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.genav button{width:28px;height:28px;border-radius:6px;border:1px solid #cbd5e1;background:#fff;color:#0f172a;font-size:15px;line-height:1;cursor:pointer;padding:0}
+.genav .gerow{display:flex;gap:3px}
+.genav .ring{width:54px;height:54px;border-radius:50%;border:2px solid #94a3b8;position:relative;background:radial-gradient(circle,#fff 55%,#e2e8f0 56%)}
+.genav .needle{position:absolute;inset:3px;display:block;transition:transform .05s linear}.genav .needle b{position:absolute;top:0;left:50%;transform:translateX(-50%);color:#dc2626;font-size:13px}
+.genav .needle::after{content:'';position:absolute;left:50%;top:15px;width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:13px solid #dc2626;transform:translateX(-50%)}
+.genav input[type=range]{writing-mode:vertical-lr;direction:rtl;width:22px;height:90px;margin:2px 0}
+.gestatus{left:50%;top:10px;transform:translateX(-50%);display:flex;gap:18px;padding:3px 12px;border-radius:6px;background:rgba(15,23,42,.62);color:#f8fafc;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none}
+.gestatus .p:empty{display:none}
+@media(max-width:600px){.genav{top:auto;bottom:70px;transform:scale(.85);transform-origin:left bottom}.gestatus{display:none}}
+.vrbar,.vrpad{display:none}body.vrweb .vrbar{display:flex;left:50%;top:44px;transform:translateX(-50%);gap:6px;align-items:center;padding:6px 8px;border-radius:10px;background:rgba(15,23,42,.72);color:#fff;font-size:13px}
+.vrbar button,.vrpad button{min-width:44px;min-height:40px;border-radius:8px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.14);color:#fff;font:inherit;font-size:13px;cursor:pointer;touch-action:none}
+.vrbar b{white-space:nowrap}.vrbar button[aria-pressed=true]{background:#2563eb;border-color:#2563eb}
+body.vrweb .vrpad{display:flex;flex-direction:column;align-items:center;gap:4px;left:12px;bottom:72px;padding:6px;border-radius:12px;background:rgba(15,23,42,.45)}.vrpad div{display:flex;gap:4px}
+body.vrweb .genav,body.vrweb .gestatus,body.vrweb #bigBtn,body.vrweb #v3d,body.vrweb #vtop,body.vrweb #flyBtn,body.vrweb #vrBtn{display:none}
+#tip2{display:none}body.vrstereo #tip2.on{display:block}
+body.vrweb .modesbar{bottom:12px}body.vrweb .vrpad{bottom:76px}
+body.vrstereo .clock,body.vrstereo .modesbar,body.vrstereo .ov.tools,body.vrstereo .toolsbtn,body.vrstereo .legend,body.vrstereo .vrpad{display:none!important}
+.vrret{display:none}body.vrstereo .vrret{display:block;position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.5);pointer-events:none;z-index:4}
+.vrret.l{left:25%}.vrret.r{left:75%}
+.panelclose{display:none}
+body.vrpanel .main>.panel{position:fixed!important;top:0;right:0;bottom:0;left:auto;width:min(400px,94vw);z-index:60;overflow:auto;display:block!important;border-radius:0!important;box-shadow:-6px 0 24px rgba(0,0,0,.25);padding-top:10px!important}
+body.vrpanel .main>.panel>.grp{margin-bottom:10px}body.vrpanel .panelclose{display:block;width:100%;min-height:42px;margin:0 0 8px;border-radius:8px;border:1px solid #cbd5e1;background:#0f172a;color:#fff;font:inherit;font-weight:600;cursor:pointer}
+#tip,#tip2{position:absolute;display:none;padding:9px 11px;font-size:13px;line-height:1.45;max-width:260px;pointer-events:auto;z-index:3}
+.ll{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;margin-top:5px;padding-top:5px;border-top:1px solid rgba(100,116,139,.25);font-variant-numeric:tabular-nums}.ll b{white-space:nowrap}.ll button{font:inherit;font-size:11.5px;padding:1px 7px;border-radius:5px;border:1px solid #94a3b8;background:#fff;color:#0f172a;cursor:pointer}
 #tip.bld{max-width:340px;width:340px;pointer-events:auto;padding:12px 14px 10px}
 .bcard .bt{display:block;font-size:15px;font-weight:600;color:#0f172a;margin:0 22px 6px 0;line-height:1.25}
 .bcard .br{display:grid;grid-template-columns:78px 1fr;gap:8px;padding:4px 0;border-top:1px solid #eef2f6;font-size:12.5px;color:#334155}
@@ -144,6 +178,37 @@ body.cave .viewer{position:fixed;inset:0;height:100vh;border:0;border-radius:0}
 body.cave #cavetag{display:block}
 #cavetag{display:none;position:fixed;left:8px;bottom:8px;color:#94a3b8;font-size:12px;z-index:9;pointer-events:none}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute)}.stack td:empty{display:none}}
+
+/* ---------- phones and small tablets: the map first, tools behind a menu button, big touch targets */
+.toolsbtn{display:none}
+@media(max-width:760px){
+ body{-webkit-text-size-adjust:100%}
+ header .wrap{padding-top:10px;padding-bottom:8px}h1{font-size:20px!important;margin-bottom:2px}#blurb{font-size:13px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+ .main.wrap{padding-left:0!important;padding-right:0!important}.main{gap:8px!important;padding-top:6px!important}
+ .viewer{height:calc(100svh - 64px)!important;min-height:380px!important;border-radius:0!important;border-left:0;border-right:0}
+ .toolsbtn{display:block;right:10px;top:10px;min-height:40px;padding:0 12px;border-radius:10px;border:1px solid #cbd5e1;background:rgba(255,255,255,.94);font:inherit;font-size:14px;font-weight:600;color:#0f172a}
+ .ov.tools{display:none!important;top:56px!important;right:10px!important;left:auto!important;bottom:auto!important;max-width:calc(100% - 20px);max-height:calc(100% - 140px);overflow:auto;flex-direction:column!important}
+ body.toolsopen .ov.tools{display:flex!important}
+ .tools .icons.views{display:grid!important}.tools .seg button,.tools .icons button{min-height:40px!important;font-size:13px!important}
+ .clock{left:8px!important;top:8px!important;padding:5px 9px!important;max-width:46vw}.clock b{font-size:15px!important}.clock span{font-size:11px}
+ .genav{left:8px!important;top:auto!important;bottom:64px!important;transform:none!important;padding:5px 4px!important;gap:3px!important}.genav .ring{width:40px!important;height:40px!important}
+ .genav input[type=range],.genav [data-r],.genav [data-v]{display:none!important}.genav button{width:36px!important;height:36px!important}
+ .gestatus{display:none!important}
+ .modesbar{left:6px!important;right:6px;bottom:6px!important;max-width:none!important;-webkit-overflow-scrolling:touch}.modesbar .seg{flex-wrap:nowrap}.modesbar .seg button{min-height:38px!important;white-space:nowrap}
+ .legend{display:none!important}
+ #tip{max-width:min(86vw,320px)!important}#tip.bld{width:min(92vw,340px)!important;max-width:min(92vw,340px)!important;left:4vw!important}
+ .panel{padding:12px!important;border-radius:0!important;border-left:0;border-right:0}
+ .main>.panel{grid-template-columns:minmax(0,1fr)!important}
+ .main>.panel>.kpis,.kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ select,input,button{font-size:16px}   /* no zoom-on-focus on iPhone */
+ .btn{min-height:46px}
+ .cols{grid-template-columns:minmax(0,1fr)!important}.band{padding-left:10px!important;padding-right:10px!important}
+ .vrbar{top:56px!important;flex-wrap:wrap;justify-content:center;max-width:calc(100% - 20px)}
+ body.vrweb .vrpad{bottom:12px!important}
+ body.bigmap .viewer{height:100vh!important;height:100dvh!important;min-height:0!important}
+ .vrbar{flex-wrap:nowrap!important;top:60px!important}
+}
+@media(max-width:760px) and (orientation:landscape){ .viewer{height:100svh!important} header{display:none} }
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -170,24 +235,38 @@ body.cave #cavetag{display:block}
     <p class="hudhelp" id="gHelp" hidden>Click an SOS pin or the map (or Next SOS / Space) to fly there · WASD or arrows steer · Q/E lower/raise · hover low and slow over a person to winch them up · land at an H helipad to deliver them.</p>
   </div>
     </div>
-    <div class="ov tools">
+    <button class="ov toolsbtn" id="toolsBtn" aria-expanded="false" aria-controls="toolsPanel" title="Map tools">☰ Map</button>
+    <div class="ov tools" id="toolsPanel">
       <div class="seg" role="group" aria-label="Basemap"><button data-b="sat" aria-pressed="true">Satellite</button><button data-b="osm" aria-pressed="false">Streets</button></div>
       <div class="icons"><button id="flowBtn" aria-pressed="true">Flow</button><button id="lblBtn" aria-pressed="true">Labels</button><button id="femaBtn" aria-pressed="false">FEMA</button></div><div class="icons"><button id="roadBtn" aria-pressed="true" title="3D streets and real bridges (OpenStreetMap)">Streets</button><button id="treeBtn" aria-pressed="true" title="Trees and shrubs at their measured height and crown width (Meta/WRI 1 m canopy height map; colours from the 2025 aerial photo)">Trees</button><button id="sndBtn" aria-pressed="true" title="Sound: rain, thunder, rushing water, traffic, sirens, the helicopter, boats and people calling for help">Sound</button></div>
-      <div class="icons views"><button id="v3d">3D view</button><button id="vtop">Top view</button><button id="flyBtn" aria-pressed="false" title="Fly freely: WASD move, drag to look, Space/C up/down, Shift fast">Fly</button></div>
+      <div class="icons views"><button id="v3d">3D view</button><button id="vtop">Top view</button><button id="bigBtn" aria-pressed="false" title="Fill the whole window with the map (Esc to return)">Full map</button><button id="flyBtn" aria-pressed="false" title="Fly freely: WASD move, drag to look, Space/C up/down, Shift fast">Fly</button></div>
       <div class="icons"><button id="vrBtn" disabled>VR</button><button id="caveBtn">CAVE</button></div>
     </div>
     <div class="ov modesbar"><div class="seg" role="group" aria-label="Map layer">
       <button data-m="now" aria-pressed="true">Water now</button><button data-m="vel" aria-pressed="false">Velocity</button><button data-m="sed" aria-pressed="false">Sediment</button><button data-m="peak" aria-pressed="false">Peak depth</button>
       <button data-m="arr" aria-pressed="false">Arrival time</button><button data-m="dur" aria-pressed="false">How long it stood</button><button data-m="amb" aria-pressed="false">Emergency access</button></div></div>
     <div class="ov legend" id="legend"></div>
+    <div class="ov vrbar" id="vrWebBar"><b>VR view</b><button id="vrWebGyro" aria-pressed="false" title="Look around by tilting your phone or tablet">Tilt</button><button id="vrWebStereo" aria-pressed="false" title="Side-by-side for a phone VR viewer (Cardboard-style)">Stereo</button><button id="vrWebPanel" aria-pressed="false" title="Location, storm, Run and the counts">Controls</button><button id="vrWebExit">Exit</button></div>
+    <div class="ov" id="tip2" aria-hidden="true"></div><i class="vrret l"></i><i class="vrret r"></i>
+    <div class="ov vrpad" id="vrWebPad"><button data-k="KeyW" aria-label="Forward">▲</button><div><button data-k="KeyA" aria-label="Left">◀</button><button data-k="KeyS" aria-label="Back">▼</button><button data-k="KeyD" aria-label="Right">▶</button></div><div><button data-k="KeyE" aria-label="Up">Up</button><button data-k="KeyQ" aria-label="Down">Down</button></div></div>
+    <div class="ov genav" id="geNav" aria-label="Navigation">
+      <button class="ring" title="North up (N)"><span class="needle"><b>N</b></span></button>
+      <div class="gerow"><button data-r="l" title="Turn left (Shift+←)">⟲</button><button data-t="up" title="Tilt toward top-down (Shift+↓)">▲</button><button data-r="r" title="Turn right (Shift+→)">⟳</button></div>
+      <div class="gerow"><button data-v="top" title="Top-down, north up (R)">⊙</button><button data-t="down" title="Tilt toward the horizon (Shift+↑)">▼</button></div>
+      <button data-z="in" title="Zoom in (+ or Page Up; double-click a spot)">+</button>
+      <input type="range" min="0" max="100" value="40" aria-label="Zoom" title="Zoom">
+      <button data-z="out" title="Zoom out (− or Page Down; double right-click)">−</button>
+    </div>
+    <div class="ov gestatus" id="geStatus"><span class="p"></span><span class="e"></span></div>
     <div class="ov" id="tip"></div>
     <div id="loading">Loading terrain, imagery and buildings…</div>
   </div>
 
   <div class="panel">
-    <label for="site" style="margin-top:0">Location</label>
-    <select id="site"></select>
-    <h2 style="margin-top:16px">Storm</h2>
+    <button class="panelclose" id="panelClose">Back to the VR view</button>
+    <div class="grp"><label for="site" style="margin-top:0">Location</label>
+    <select id="site"></select></div>
+    <div class="grp"><h2 style="margin-top:16px">Storm</h2>
     <label for="scen">Scenario</label>
     <select id="scen">
       <option value="2021">Replay: May 17, 2021 (radar rainfall)</option>
@@ -201,23 +280,23 @@ body.cave #cavetag{display:block}
           <option value="1">1 hour</option><option value="3" selected>3 hours</option><option value="6">6 hours</option><option value="12">12 hours</option></select></div>
       </div>
       <div class="status" id="depthNote"></div>
-    </div>
-    <label for="wet">Ground before the storm</label>
+    </div></div>
+    <div class="grp"><label for="wet">Ground before the storm</label>
     <select id="wet"><option value="70">Dry</option><option value="79" selected>Normal</option><option value="87">Already soaked</option></select>
     <label for="drain">Storm drain capacity: <b id="drainV">1.5</b> in/hr</label>
-    <input type="range" id="drain" min="0" max="3" step="0.25" value="1.5">
-    <label for="exag">Vertical exaggeration: <b id="exagV">2</b>×</label>
+    <input type="range" id="drain" min="0" max="3" step="0.25" value="1.5"></div>
+    <div class="grp"><label for="exag">Vertical exaggeration: <b id="exagV">2</b>×</label>
     <input type="range" id="exag" min="1" max="12" step="1" value="2">
-    <small class="hint" id="exagHint">Buildings and trees drawn 2.5× taller so the flood depth reads right on them. Set 1–2× for true size.</small>
-    <label for="speed">Playback speed</label>
+    <small class="hint" id="exagHint">Buildings and trees drawn 2.5× taller so the flood depth reads right on them. Set 1–2× for true size.</small></div>
+    <div class="grp"><label for="speed">Playback speed</label>
     <select id="speed"><option value="1">Real time (1 s = 1 s)</option><option value="10">10× (1 min in 6 s)</option><option value="60">60× (1 min per second)</option><option value="90" selected>90× (1.5 min per second)</option>
       <option value="300">300× (5 min per second)</option><option value="900">900× (15 min per second)</option><option value="3600">3600× (1 hour per second)</option><option value="0">As fast as the computer can</option></select>
     <small class="hint" id="speedHint">90×: 1.5 minutes of storm every second, so 3 days play in about 48 minutes. Change it any time, even mid-run.</small>
-    <label class="chk"><input type="checkbox" id="untilDry" checked> Keep running after the rain until the flood recedes (up to 3 days)</label>
-    <div class="run"><button class="btn primary" id="go" disabled>Run</button><button class="btn" id="pause" disabled>Pause</button></div>
+    <label class="chk"><input type="checkbox" id="untilDry" checked> Keep running after the rain until the flood recedes (up to 3 days)</label></div>
+    <div class="grp"><div class="run"><button class="btn primary" id="go" disabled>Run</button><button class="btn" id="pause" disabled>Pause</button></div>
     <button class="btn game" id="gameBtn" disabled>Rescue mission: fly the helicopter</button>
     <div class="prog"><i id="prog"></i></div>
-    <div class="status" id="status">Loading…</div>
+    <div class="status" id="status">Loading…</div></div>
     <div class="kpis">
       <div class="kpi"><b id="sRain">0.0″</b><span>rain so far</span></div>
       <div class="kpi imp"><b id="sBld">0</b><span>buildings with ≥1 ft at the door</span></div>
@@ -360,6 +439,7 @@ function loop() {
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { StereoEffect } from 'three/addons/effects/StereoEffect.js';
 import { createAgents, parseLanes, LIMIT, CAR_VALUE } from './agents.js';
 import { createSound } from './sound.js';
 {
@@ -482,7 +562,14 @@ function initRenderer() {
   world = new THREE.Group(); scene.add(world);
   camera = new THREE.PerspectiveCamera(38, 1, 20, 80000);
   controls = new OrbitControls(camera, cv); controls.enableDamping = true; controls.dampingFactor = 0.08;
-  controls.maxPolarAngle = Math.PI * 0.47; controls.minDistance = 40; controls.maxDistance = 18000; controls.screenSpacePanning = false;
+    controls.maxPolarAngle = Math.PI * 0.495; controls.minDistance = 6; controls.maxDistance = 30000; controls.screenSpacePanning = false;
+  // Google Earth Pro style: left-drag grabs and drags the ground, wheel zooms toward the cursor, right-drag zooms, middle-drag (or
+  // Shift/Ctrl + left-drag) tilts and turns; one finger pans, two fingers pinch-zoom and turn; motion glides to a stop
+  controls.mouseButtons = { LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.ROTATE, RIGHT: THREE.MOUSE.DOLLY };
+  controls.touches = { ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_ROTATE };
+  controls.zoomToCursor = true; controls.zoomSpeed = 1.4; controls.rotateSpeed = 0.55; controls.panSpeed = 1; controls.dampingFactor = 0.12;
+  cv.addEventListener('contextmenu', e => e.preventDefault());
+  setupEarthNav(cv);
   if (CAVE) controls.enabled = false;
   hemiLight = new THREE.HemisphereLight(0xeef3f8, 0x6b6253, 1.25); scene.add(hemiLight);
   const sun = new THREE.DirectionalLight(0xffffff, 1.35); sunLight = sun; sun.position.set(-4000, 6000, -2500); scene.add(sun);
@@ -793,28 +880,92 @@ function updateLabels(viewDist) {
 // ---------- WebXR: tabletop model you can grab, turn and scale
 const XR_SCALE = 1 / 5000; let grabbing = null;
 function setupXR() {
-  if (navigator.xr) navigator.xr.isSessionSupported('immersive-vr').then(ok => { $('vrBtn').disabled = !ok; if (!ok) $('vrBtn').title = 'Needs a WebXR headset browser'; }).catch(() => {});
-  else $('vrBtn').title = 'This browser has no WebXR';
+  // VR: in a headset browser this enters immersive VR; anywhere else (desktop, phone, tablet) it opens the in-browser VR view
+  let vrOK = false;
+  if (navigator.xr && window.isSecureContext) navigator.xr.isSessionSupported('immersive-vr').then(ok => { vrOK = ok; $('vrBtn').title = ok ? 'Enter VR in your headset' : 'VR view in this browser (drag or tilt your phone to look around)'; }).catch(() => {});
+  $('vrBtn').disabled = false; $('vrBtn').title = 'VR view in this browser (drag or tilt your phone to look around)';
   $('vrBtn').onclick = async () => {
     if (renderer.xr.isPresenting) { renderer.xr.getSession().end(); return; }
+    if (!vrOK) { toggleVrWeb(true); return; }
     try { const s = await navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor', 'bounded-floor'] }); renderer.xr.setReferenceSpaceType('local-floor'); await renderer.xr.setSession(s); }
-    catch (e) { $('status').textContent = 'VR could not start here: ' + e.message + ' Open the self‑hosted copy in a headset browser.'; }
+    catch (e) { toggleVrWeb(true); }   // headset refused (e.g. the page is framed): fall back to the in-browser VR view
   };
   renderer.xr.addEventListener('sessionstart', () => { world.scale.setScalar(XR_SCALE); world.position.set(0, 0.85, -1.1); world.rotation.set(0, 0, 0);
-    scene.fog.far = 1e9; vrLabels && (vrLabels.visible = true); $('labels').style.display = 'none'; $('vrBtn').textContent = 'Exit VR'; });
+    scene.fog.far = 1e9; vrLabels && (vrLabels.visible = showLabels); xrPanels(true); $('labels').style.display = 'none'; $('vrBtn').textContent = 'Exit VR'; });
   renderer.xr.addEventListener('sessionend', () => { world.scale.setScalar(1); world.position.set(0, 0, 0); world.rotation.set(0, 0, 0); world.updateMatrixWorld(true);
-    scene.fog.far = 26000; vrLabels && (vrLabels.visible = false); $('labels').style.display = ''; $('vrBtn').textContent = 'VR'; });
+    scene.fog.far = 26000; vrLabels && (vrLabels.visible = false); xrPanels(false); $('labels').style.display = ''; $('vrBtn').textContent = 'VR'; });
   for (let i = 0; i < 2; i++) {
     const c = renderer.xr.getController(i); scene.add(c);
-    const ray = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(0, 0, -0.4)]), new THREE.LineBasicMaterial({ color: 0x93c5fd })); c.add(ray);
+    const ray = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(0, 0, -2.5)]), new THREE.LineBasicMaterial({ color: 0x93c5fd })); c.add(ray);
     c.addEventListener('squeezestart', () => { grabbing = c; c.attach(world); });
     c.addEventListener('squeezeend', () => { if (grabbing === c) { scene.attach(world); grabbing = null; } });
-    c.addEventListener('selectstart', () => { if (gameOn && A && A.game.active) { xrTarget(c); return; } // trigger: fly the helicopter there (game) or cycle layer
-      const order = ['now', 'vel', 'peak', 'arr', 'amb']; setMode(order[(order.indexOf(mode) + 1) % order.length]); });
+    c.addEventListener('selectstart', () => { if (gameOn && A && A.game.active) { xrTarget(c); return; } xrSelect(c); });   // trigger: menu button, or inspect the spot
   }
+}
+// ---------- headset VR menu and info card
+let xrMenu = null, xrInfo = null, xrMark = null, xrMenuT = 0;
+const XR_BTNS = [
+  ['Run', () => $('go').click()], ['Pause', () => $('pause').click()], ['Next area', () => { const o = $('site').options, k = (o.selectedIndex + 1) % o.length; $('site').value = o[k].value; loadSite(o[k].value); xrInfoText([]); }],
+  ['Water now', () => setMode('now'), () => mode === 'now'], ['Velocity', () => setMode('vel'), () => mode === 'vel'], ['Peak depth', () => setMode('peak'), () => mode === 'peak'],
+  ['Arrival', () => setMode('arr'), () => mode === 'arr'], ['Emergency', () => setMode('amb'), () => mode === 'amb'], ['How long', () => setMode('dur'), () => mode === 'dur'],
+  ['Satellite', () => document.querySelector('[data-b="sat"]').click(), () => base === 'sat'], ['Streets', () => document.querySelector('[data-b="osm"]').click(), () => base === 'osm'],
+  ['Labels', () => { $('lblBtn').click(); if (vrLabels) vrLabels.visible = showLabels; }, () => showLabels],
+  ['Flow', () => $('flowBtn').click(), () => flowOn], ['Reset table', () => { world.scale.setScalar(XR_SCALE); world.position.set(0, 0.85, -1.1); world.rotation.set(0, 0, 0); }], ['Clear info', () => xrInfoText([])]];
+function xrCanvasPlane(w, h, mw, mh) { const c = document.createElement('canvas'); c.width = w; c.height = h; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(mw, mh), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthTest: false })); m.renderOrder = 20; m.userData = { c, t, g: c.getContext('2d') }; return m; }
+function xrPanels(on) {
+  if (on && !xrMenu) {
+    xrMenu = xrCanvasPlane(768, 640, 0.42, 0.35); xrMenu.position.set(-0.62, 1.12, -0.78); xrMenu.rotation.y = 0.65; scene.add(xrMenu);
+    xrInfo = xrCanvasPlane(768, 640, 0.42, 0.35); xrInfo.position.set(0.62, 1.12, -0.78); xrInfo.rotation.y = -0.65; scene.add(xrInfo);
+    xrMark = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), new THREE.MeshBasicMaterial({ color: 0xf43f5e, depthTest: false })); xrMark.renderOrder = 21; xrMark.visible = false; world.add(xrMark);
+    xrInfoText([]); }
+  if (xrMenu) { xrMenu.visible = xrInfo.visible = on; if (!on) xrMark.visible = false; if (on) xrDrawMenu(); }
+}
+function xrRound(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+function xrDrawMenu() {
+  if (!xrMenu) return; const { c, t, g } = xrMenu.userData; g.clearRect(0, 0, c.width, c.height);
+  g.fillStyle = 'rgba(15,23,42,.88)'; xrRound(g, 0, 0, c.width, c.height, 28); g.fill();
+  g.fillStyle = '#fff'; g.font = '600 30px system-ui,sans-serif'; g.fillText((SITE ? SITE.name : '').slice(0, 40), 24, 46);
+  g.fillStyle = '#cbd5e1'; g.font = '24px system-ui,sans-serif'; g.fillText(($('clockT').textContent + '  ' + $('clockS').textContent).slice(0, 52), 24, 82);
+  XR_BTNS.forEach((b, k) => { const col = k % 3, row = Math.floor(k / 3), x = 18 + col * 245, y = 104 + row * 104, on = b[2] && b[2]();
+    const dis = (b[0] === 'Run' && $('go').disabled) || (b[0] === 'Pause' && $('pause').disabled);
+    g.fillStyle = on ? '#2563eb' : dis ? 'rgba(255,255,255,.06)' : 'rgba(255,255,255,.16)'; xrRound(g, x, y, 232, 90, 16); g.fill();
+    g.fillStyle = dis ? '#64748b' : '#fff'; g.font = '600 30px system-ui,sans-serif'; g.textAlign = 'center';
+    g.fillText(b[0] === 'Pause' && paused ? 'Resume' : b[0] === 'Run' && $('go').textContent === 'Restart' ? 'Restart' : b[0], x + 116, y + 55); g.textAlign = 'left'; });
+  t.needsUpdate = true;
+}
+function xrInfoText(lines) {
+  if (!xrInfo) return; const { c, t, g } = xrInfo.userData; g.clearRect(0, 0, c.width, c.height);
+  g.fillStyle = 'rgba(255,255,255,.94)'; xrRound(g, 0, 0, c.width, c.height, 28); g.fill();
+  if (!lines.length) { lines = ['Point at the model and pull the trigger', 'to inspect a building or a spot.', '', 'Squeeze to grab and move the table;', 'thumbstick to scale and turn it.']; if (xrMark) xrMark.visible = false; }
+  let y = 52; g.fillStyle = '#0f172a';
+  for (const [k, L] of lines.entries()) { g.font = (k === 0 ? '600 30px' : '26px') + ' system-ui,sans-serif';
+    const words = String(L).split(' '); let ln = '';
+    for (const w of words) { if (g.measureText(ln + w).width > c.width - 48 && ln) { g.fillText(ln, 24, y); y += 34; ln = ''; } ln += w + ' '; }
+    g.fillText(ln, 24, y); y += k === 0 ? 40 : 34; if (y > c.height - 20) break; }
+  t.needsUpdate = true;
+}
+function xrSelect(c) {
+  const rc = new THREE.Raycaster(); const m = new THREE.Matrix4().extractRotation(c.matrixWorld);
+  rc.ray.origin.setFromMatrixPosition(c.matrixWorld); rc.ray.direction.set(0, 0, -1).applyMatrix4(m).normalize();
+  if (xrMenu && xrMenu.visible) { xrMenu.updateMatrixWorld(true); const h = rc.intersectObject(xrMenu)[0];
+    if (h) { const px = h.uv.x * 768, py = (1 - h.uv.y) * 640, col = Math.floor((px - 18) / 245), row = Math.floor((py - 104) / 104), k = row * 3 + col;
+      if (col >= 0 && col < 3 && row >= 0 && k < XR_BTNS.length && (px - 18) % 245 < 232 && (py - 104) % 104 < 90) { XR_BTNS[k][1](); setTimeout(xrDrawMenu, 50); } return; } }
+  if (!D) return;
+  // the model: buildings first, then the ground (ray taken into the model's own metres)
+  const bh = buildingHit(rc), inv = world.matrixWorld.clone().invert(), o = rc.ray.origin.clone().applyMatrix4(inv), d = rc.ray.direction.clone().transformDirection(inv);
+  let hit = null; for (let st = 0; st < 60000; st += 6) { const x = o.x + d.x * st + WM0 / 2, y = o.z + d.z * st + HM0 / 2, py = o.y + d.y * st;
+    if (x < 0 || y < 0 || x > D.WM || y > D.HM) continue; if (py <= hT(x, y) * E) { hit = [x, y, st]; break; } }
+  const t = $('tip'); let at = null;
+  if (bh && (!hit || bh.distance <= hit[2] * world.scale.x + 0.002)) { t.classList.remove('bld'); showBuilding(bh.b, 0, 0); const P = BLD[bh.b].pts; at = [P.reduce((a, q) => a + q[0], 0) / P.length, P.reduce((a, q) => a + q[1], 0) / P.length]; }
+  else if (hit) { t.classList.remove('bld'); selectBuilding(-1); tip(hit[0], hit[1], 0, 0); at = hit; }
+  else return;
+  const lines = t.innerText.split('\n').map(l => l.trim()).filter(l => l && l !== '×' && l !== 'Copy' && l !== 'Copied'); t.style.display = 'none';
+  xrInfoText(lines); xrMark.position.set(WX(at[0]), hT(at[0], at[1]) * E + 8 / world.scale.x * 0.001, WZ(at[1])); xrMark.scale.setScalar(0.006 / world.scale.x); xrMark.visible = true;
 }
 function xrInput(dt) {
   const s = renderer.xr.getSession(); if (!s) return;
+  if (xrMenu && (xrMenuT += dt) > 1) { xrMenuT = 0; xrDrawMenu(); }
   for (const src of s.inputSources) { const gp = src.gamepad; if (!gp || gp.axes.length < 4) continue;
     const sy = gp.axes[3], sx = gp.axes[2];
     if (Math.abs(sy) > 0.15) { const f = Math.exp(-sy * dt * 1.2); world.scale.multiplyScalar(f); }
@@ -882,7 +1033,7 @@ function gamepadNav(dt) {
 }
 
 // ---------- people, vehicles, emergency services, sediment drape and the rescue game
-window.__flood = () => ({ A, state, camera, controls, ROADS, gameOn, setView, roadMeshes, pierMesh, renderer, strike, rainShown }); let fpsN = 0; window.__fps = () => fpsN;
+window.__flood = () => ({ setEarthView, xrPanels, xrSelect, THREE, xrMenuRef: () => xrMenu, A, state, camera, controls, ROADS, gameOn, setView, roadMeshes, pierMesh, renderer, strike, rainShown }); let fpsN = 0; window.__fps = () => fpsN;
 let LANES = null, A = null, gameOn = false, depDirty = false, lastAgentSimT = 0, agentSnap = null;
 function newAgents(game) {
   if (!LANES) return;
@@ -1028,14 +1179,14 @@ function makeSnap() {
 const cnt = new Int32Array(32);
 function renderAgents(snap, viewDist, now) {
   if (!vehMeshes.length || !snap) return;
-  // models are true size up close and grow when zoomed out so they stay visible at map scale
-  const vf = Math.min(9, Math.max(1, viewDist / 900)), flash = Math.floor(now / 250) % 2;
+  // models are true size up close and grow only a little when zoomed far out (at most 2x)
+  const vf = Math.min(2, Math.max(1, viewDist / 4000)), flash = Math.floor(now / 250) % 2;
   cnt.fill(0); let nf = 0;
   for (const [x, y, yaw, st, col, spin, mi, deck] of snap.cars) {
     const m = vehMeshes[mi], i = cnt[mi]; if (!m || i >= 700) continue; cnt[mi]++;
     v4.set(WX(x), baseY(x, y, vf, deck), WZ(y)); q4.setFromAxisAngle(up4, -yaw); if (st === 3) q4.multiply(q5.setFromAxisAngle(ax4, 0.45));
     s4.setScalar(vf); m4.compose(v4, q4, s4); m.setMatrixAt(i, m4); if (mi < NCIV) m.setColorAt(i, PAINTS[col % PAINTS.length]);
-    if ((st === 2 || st === 3) && nf < 600 && (st === 3 || flash)) { v4.y += (VEH[mi].H + 1.2) * vf; s4.setScalar(0.9 * vf); m4.compose(v4, q4.identity(), s4); flagMesh.setMatrixAt(nf, m4); flagMesh.setColorAt(nf, st === 3 ? COL.swept : COL.stall); nf++; }
+    if ((st === 2 || st === 3) && nf < 600 && (st === 3 || flash)) { v4.y += VEH[mi].H * vf + 1.2 * vf; s4.setScalar(0.9 * vf); m4.compose(v4, q4.identity(), s4); flagMesh.setMatrixAt(nf, m4); flagMesh.setColorAt(nf, st === 3 ? COL.swept : COL.stall); nf++; }
   }
   let nb = 0;
   for (const [x, y, yaw, fire, active, deck] of snap.units) { const mi = fire ? FIRE : AMB, m = vehMeshes[mi], i = cnt[mi]; if (i >= 24) continue; cnt[mi]++;
@@ -1309,7 +1460,7 @@ function buildingCard(b) {
     <div class="bsrc">Footprint: ${esc(src || 'Overture Maps')} via Overture</div></div>`;
 }
 function showBuilding(b, px, py) {
-  selectBuilding(b); const t = $('tip'), v = $('viewer'); t.innerHTML = buildingCard(b) + '<button class="bclose" aria-label="Close">×</button>'; t.classList.add('bld'); t.style.display = 'block';
+  selectBuilding(b); const t = $('tip'), v = $('viewer'); { let cx = 0, cy = 0; const P = BLD[b].pts; for (const q of P) { cx += q[0]; cy += q[1]; } t.innerHTML = buildingCard(b) + llHTML(cx / P.length, cy / P.length) + '<button class="bclose" aria-label="Close">×</button>'; wireCopy(t); } t.classList.add('bld'); t.style.display = 'block';
   t.querySelector('.bclose').onclick = () => { t.style.display = 'none'; t.classList.remove('bld'); selectBuilding(-1); };
   t.style.left = Math.min(px + 14, v.clientWidth - 350) + 'px'; t.style.top = Math.max(8, Math.min(py + 14, v.clientHeight - t.offsetHeight - 10)) + 'px';
 }
@@ -1655,6 +1806,33 @@ function chaseCam(dt) {
   const want = new THREE.Vector3(hp.x - Math.cos(h.yaw) * 520, hp.y + 260, hp.z - Math.sin(h.yaw) * 520);
   camera.position.lerp(want, Math.min(1, dt * 2)); controls.target.lerp(hp, Math.min(1, dt * 4)); camera.lookAt(controls.target);
 }
+// ---------- in-browser VR view (no headset needed): full window, eye-level flight, drag or phone tilt to look, optional stereo
+let vrWeb = false, vrStatus0 = '', vrStereo = false, vrGyro = false, stereoFx = null, gyro0 = null;
+function toggleVrWeb(on) {
+  if (on === vrWeb) return; if (on) vrStatus0 = $('status').textContent; vrWeb = on; $('tip').style.display = 'none'; document.body.classList.toggle('vrweb', on); if (on) setBigMap(true); else { vrStereo = false; document.body.classList.remove('vrstereo', 'vrpanel'); setGyro(false); setBigMap(false); }
+  if (on && !flying) { const t = controls.target, x = t.x + WM0 / 2, y = t.z + HM0 / 2; toggleFly(); camera.position.set(t.x, (hT(x, y) + 60) * E, t.z); fPitch = -0.12; }
+  if (!on && flying) toggleFly();
+  $('vrWebStereo').setAttribute('aria-pressed', vrStereo); $('labels').style.display = vrStereo ? 'none' : '';
+  if (on) { $('status').textContent = 'VR view: drag to look around (or turn on Tilt on a phone), hold the arrows to move, tap a building or a spot to inspect it, Controls opens the location, storm and Run. Stereo splits the screen for a phone VR viewer; then a tap inspects what the circles are on.'; } else if (vrStatus0) $('status').textContent = vrStatus0;
+  requestAnimationFrame(resize);
+}
+function setGyro(on) {
+  const go = () => { vrGyro = on; gyro0 = null; $('vrWebGyro').setAttribute('aria-pressed', on); };
+  if (on && typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function')
+    DeviceOrientationEvent.requestPermission().then(r => { if (r === 'granted') go(); else $('status').textContent = 'Motion access was not allowed; drag to look around instead.'; }).catch(() => { $('status').textContent = 'Motion sensors are not available here; drag to look around instead.'; });
+  else go();
+}
+addEventListener('deviceorientation', e => {   // phone held up like a window: alpha turns, beta tilts (portrait or landscape)
+  if (!vrWeb || !vrGyro || e.alpha == null) return;
+  const land = Math.abs(window.orientation || (screen.orientation && screen.orientation.angle) || 0) === 90;
+  const tilt = land ? Math.abs(e.gamma) : e.beta, yaw = -e.alpha * Math.PI / 180;
+  if (!gyro0) gyro0 = { yaw, base: fYaw };
+  fYaw = gyro0.base + (yaw - gyro0.yaw); fPitch = Math.max(-1.45, Math.min(1.2, (tilt - 90) * Math.PI / 180 * (land ? -1 : 1)));
+});
+function renderFrame() {
+  if (vrWeb && vrStereo) { if (!stereoFx) stereoFx = new StereoEffect(renderer); const v = $('viewer'); stereoFx.setSize(v.clientWidth, v.clientHeight); stereoFx.setEyeSeparation(0.064 * Math.max(1, (camera.position.y / E - hT(camera.position.x + WM0 / 2, camera.position.z + HM0 / 2)) / 40)); stereoFx.render(scene, camera); }
+  else renderer.render(scene, camera);
+}
 // free flight ("Fly"): WASD/arrows move, drag to look, Space/C or E/Q up/down, Shift faster
 let flying = false, fYaw = 0, fPitch = -0.35;
 function toggleFly() {
@@ -1663,7 +1841,20 @@ function toggleFly() {
   else { const d = new THREE.Vector3(); camera.getWorldDirection(d); controls.target.copy(camera.position).add(d.multiplyScalar(800)); controls.target.y = Math.max(0, controls.target.y); }
   controls.enabled = !flying && !(gameOn && chase); $('status').textContent = flying ? 'Fly mode: WASD/arrows to move, drag to look, Space/C up/down, Shift faster. Press Fly again to return.' : $('status').textContent;
 }
+function setBigMap(on) { document.body.classList.toggle('bigmap', on); $('bigBtn').setAttribute('aria-pressed', on); $('bigBtn').textContent = on ? 'Exit' : 'Full map'; if (typeof resize === 'function') requestAnimationFrame(resize); }
+$('bigBtn').onclick = () => setBigMap(!document.body.classList.contains('bigmap'));
+addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('bigmap')) setBigMap(false); });
 $('flyBtn').onclick = toggleFly;
+$('toolsBtn').onclick = () => { const o = !document.body.classList.contains('toolsopen'); document.body.classList.toggle('toolsopen', o); $('toolsBtn').setAttribute('aria-expanded', o); };
+$('gl').addEventListener('pointerdown', () => { if (document.body.classList.contains('toolsopen')) { document.body.classList.remove('toolsopen'); $('toolsBtn').setAttribute('aria-expanded', false); } });
+$('vrWebExit').onclick = () => toggleVrWeb(false);
+const setVrPanel = on => { document.body.classList.toggle('vrpanel', on); $('vrWebPanel').setAttribute('aria-pressed', on); };
+$('vrWebPanel').onclick = () => setVrPanel(!document.body.classList.contains('vrpanel'));
+$('panelClose').onclick = () => setVrPanel(false);
+$('vrWebStereo').onclick = () => { vrStereo = !vrStereo; $('vrWebStereo').setAttribute('aria-pressed', vrStereo); $('labels').style.display = vrStereo ? 'none' : ''; if (vrStereo && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); document.body.classList.toggle('vrstereo', vrStereo); stereoTip(); if (vrStereo) setVrPanel(false); if (!vrStereo) requestAnimationFrame(resize); };
+$('vrWebGyro').onclick = () => setGyro(!vrGyro);
+document.querySelectorAll('#vrWebPad [data-k]').forEach(b => { const k = b.dataset.k; b.addEventListener('pointerdown', e => { e.preventDefault(); keys.add(k); }); for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(ev, () => keys.delete(k)); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && vrWeb) toggleVrWeb(false); });
 { let drag = null; const cv = $('gl');
   cv.addEventListener('pointerdown', e => { if (flying) drag = [e.clientX, e.clientY]; });
   addEventListener('pointerup', () => drag = null);
@@ -1697,32 +1888,124 @@ function xrTarget(ctrl) { // trigger in VR during the game: fly the helicopter w
 
 // ---------- frame loop
 let last = performance.now(), waterDirty = false, lastAgentCast = 0;
+// ---------- Google Earth Pro style navigation: double-click zoom, keyboard, compass and zoom slider, and a status bar
+let geAnim = null, geLastRDown = 0, geStatusT = 0;
+function groundAt(cx, cy) {   // where a screen point meets the terrain (local metres), or null
+  const cv = $('gl'), r = cv.getBoundingClientRect(), rc = new THREE.Raycaster(); rc.setFromCamera({ x: (cx - r.left) / r.width * 2 - 1, y: -((cy - r.top) / r.height) * 2 + 1 }, camera);
+  const o = rc.ray.origin, d = rc.ray.direction, far = Math.min(60000, Math.max(4000, camera.position.distanceTo(controls.target) * 6)), st = Math.max(2, camera.position.distanceTo(controls.target) / 400);
+  let prev = null;
+  for (let s2 = 0; s2 < far; s2 += st) { const px = o.x + d.x * s2, py = o.y + d.y * s2, pz = o.z + d.z * s2, x = px + WM0 / 2, y = pz + HM0 / 2;
+    if (x < 0 || y < 0 || x > D.WM || y > D.HM) { prev = null; continue; }
+    if (py <= hT(x, y) * E) { if (prev) { let a = prev, b = s2; for (let k = 0; k < 12; k++) { const m = (a + b) / 2; const qx = o.x + d.x * m + WM0 / 2, qz = o.z + d.z * m + HM0 / 2; if (o.y + d.y * m <= hT(qx, qz) * E) b = m; else a = m; } s2 = b; }
+      return [o.x + d.x * s2 + WM0 / 2, o.z + d.z * s2 + HM0 / 2]; }
+    prev = s2; }
+  return null;
+}
+function flyToPoint(x, y, factor) {   // glide so (x, y) becomes the centre and the eye is `factor` times as far
+  const tgt = new THREE.Vector3(WX(x), hT(x, y) * E, WZ(y)), off = camera.position.clone().sub(controls.target).multiplyScalar(factor);
+  if (off.length() < controls.minDistance) off.setLength(controls.minDistance); if (off.length() > controls.maxDistance) off.setLength(controls.maxDistance);
+  geAnim = { t: 0, dur: 0.6, t0: controls.target.clone(), c0: camera.position.clone(), t1: tgt, c1: tgt.clone().add(off) };
+}
+function orbitBy(dAz, dTilt) {   // turn around the centre (radians); positive tilt looks more toward the horizon
+  const off = camera.position.clone().sub(controls.target), sp = new THREE.Spherical().setFromVector3(off);
+  sp.theta += dAz; sp.phi = Math.min(controls.maxPolarAngle, Math.max(0.0005, sp.phi + dTilt)); off.setFromSpherical(sp); camera.position.copy(controls.target).add(off); camera.lookAt(controls.target);
+}
+function setEarthView(northUp, topDown) {
+  const off = camera.position.clone().sub(controls.target), sp = new THREE.Spherical().setFromVector3(off);
+  const th = northUp ? 0 : sp.theta, ph = topDown ? 0.0005 : sp.phi; geAnim = { t: 0, dur: 0.5, t0: controls.target.clone(), c0: camera.position.clone(), t1: controls.target.clone(),
+    c1: controls.target.clone().add(new THREE.Vector3().setFromSpherical(new THREE.Spherical(sp.radius, ph, th))) };
+}
+function setupEarthNav(cv) {
+  cv.addEventListener('dblclick', e => { if (flying || (gameOn && A && A.game.active) || !D) return; const g = groundAt(e.clientX, e.clientY); if (g) flyToPoint(g[0], g[1], 0.5); });   // double-click: zoom in there
+  cv.addEventListener('pointerdown', e => { if (e.button !== 2) return; const now = performance.now();
+    if (now - geLastRDown < 350 && D && !flying) { const g = groundAt(e.clientX, e.clientY); if (g) flyToPoint(g[0], g[1], 2); geLastRDown = 0; } else geLastRDown = now; });   // double right-click: zoom out
+  cv.addEventListener('pointermove', e => { const now = performance.now(); if (now - geStatusT < 80 || !D) return; geStatusT = now; const g = groundAt(e.clientX, e.clientY), el = $('geStatus');
+    if (!g) { el.querySelector('.p').textContent = ''; return; } const [la, lo] = siteLL(g[0], g[1]);
+    el.querySelector('.p').textContent = `${la.toFixed(6)}, ${lo.toFixed(6)}   elev ${Math.round(hT(g[0], g[1]) * FT).toLocaleString()} ft`; });
+  addEventListener('keydown', e => {
+    if (e.target.closest && e.target.closest('input,select,textarea,dialog') || flying || (gameOn && A && A.game.active) || !D) return;
+    const dist = camera.position.distanceTo(controls.target), k = e.code, sh = e.shiftKey;
+    const fwd = new THREE.Vector3(); camera.getWorldDirection(fwd); fwd.y = 0; if (fwd.lengthSq() < 1e-6) fwd.set(0, 0, -1).applyQuaternion(camera.quaternion).setY(0); fwd.normalize();
+    const right = new THREE.Vector3(-fwd.z, 0, fwd.x), step = dist * 0.12, mv = new THREE.Vector3();
+    if (!sh && k === 'ArrowUp') mv.addScaledVector(fwd, step); else if (!sh && k === 'ArrowDown') mv.addScaledVector(fwd, -step);
+    else if (!sh && k === 'ArrowLeft') mv.addScaledVector(right, -step); else if (!sh && k === 'ArrowRight') mv.addScaledVector(right, step);
+    else if (sh && k === 'ArrowLeft') orbitBy(0.12, 0); else if (sh && k === 'ArrowRight') orbitBy(-0.12, 0);
+    else if (sh && k === 'ArrowUp') orbitBy(0, 0.08); else if (sh && k === 'ArrowDown') orbitBy(0, -0.08);
+    else if (k === 'PageUp' || k === 'Equal' || k === 'NumpadAdd') { const t = controls.target; flyToPoint(t.x + WM0 / 2, t.z + HM0 / 2, 0.6); }
+    else if (k === 'PageDown' || k === 'Minus' || k === 'NumpadSubtract') { const t = controls.target; flyToPoint(t.x + WM0 / 2, t.z + HM0 / 2, 1.6); }
+    else if (k === 'KeyN') setEarthView(true, false); else if (k === 'KeyU') setEarthView(false, true); else if (k === 'KeyR') setEarthView(true, true);
+    else return;
+    e.preventDefault(); if (mv.lengthSq()) { camera.position.add(mv); controls.target.add(mv); } });
+  // compass and zoom controls
+  const nav = $('geNav');
+  nav.querySelector('.ring').onclick = () => setEarthView(true, false);
+  nav.querySelector('[data-z="in"]').onclick = () => { const t = controls.target; flyToPoint(t.x + WM0 / 2, t.z + HM0 / 2, 0.5); };
+  nav.querySelector('[data-z="out"]').onclick = () => { const t = controls.target; flyToPoint(t.x + WM0 / 2, t.z + HM0 / 2, 2); };
+  nav.querySelector('[data-t="up"]').onclick = () => orbitBy(0, -0.15); nav.querySelector('[data-t="down"]').onclick = () => orbitBy(0, 0.15);
+  nav.querySelector('[data-r="l"]').onclick = () => orbitBy(0.25, 0); nav.querySelector('[data-r="r"]').onclick = () => orbitBy(-0.25, 0);
+  nav.querySelector('[data-v="top"]').onclick = () => setEarthView(true, true);
+  const zs = nav.querySelector('input'); zs.oninput = () => { const d = Math.exp(Math.log(controls.minDistance) + (1 - zs.value / 100) * (Math.log(controls.maxDistance) - Math.log(controls.minDistance)));
+    const off = camera.position.clone().sub(controls.target).setLength(d); camera.position.copy(controls.target).add(off); };
+}
+function earthNav(dt) {
+  if (!D) return;
+  if (geAnim) { geAnim.t += dt; const u = Math.min(1, geAnim.t / geAnim.dur), e = u * u * (3 - 2 * u);
+    controls.target.lerpVectors(geAnim.t0, geAnim.t1, e); camera.position.lerpVectors(geAnim.c0, geAnim.c1, e); if (u >= 1) geAnim = null; }
+  else {   // keep the turning point on the ground under the centre of the view (as Google Earth does), without moving the picture
+    const x = controls.target.x + WM0 / 2, y = controls.target.z + HM0 / 2;
+    if (x > 0 && y > 0 && x < D.WM && y < D.HM) { const gy = hT(x, y) * E, dy = (gy - controls.target.y) * Math.min(1, dt * 3); if (Math.abs(dy) > 0.01) { controls.target.y += dy; camera.position.y += dy; } } }
+  // compass needle, tilt and zoom readouts
+  const off = camera.position.clone().sub(controls.target), sp = new THREE.Spherical().setFromVector3(off), nav = $('geNav');
+  nav.querySelector('.needle').style.transform = `rotate(${(sp.theta * 180 / Math.PI).toFixed(1)}deg)`;   // north as it lies on screen
+  const zs = nav.querySelector('input'); if (document.activeElement !== zs) zs.value = Math.round(100 * (1 - (Math.log(sp.radius) - Math.log(controls.minDistance)) / (Math.log(controls.maxDistance) - Math.log(controls.minDistance))));
+  const cx = camera.position.x + WM0 / 2, cy = camera.position.z + HM0 / 2, eye = camera.position.y / E;
+  $('geStatus').querySelector('.e').textContent = `eye alt ${Math.round(eye * FT).toLocaleString()} ft · tilt ${Math.round(sp.phi * 180 / Math.PI)}° · heading ${Math.round(((-sp.theta * 180 / Math.PI) % 360 + 360) % 360)}°`;
+}
 function frame(now) { fpsN++;
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
-  if (renderer.xr.isPresenting) xrInput(dt); else if (CAVE) caveCamera(); else if (flying) flyStep(dt); else if (gameOn && chase && A && A.game.active && A.game.heli) chaseCam(dt); else { gamepadNav(dt); controls.update(); }
+  if (renderer.xr.isPresenting) xrInput(dt); else if (CAVE) caveCamera(); else if (flying) flyStep(dt); else if (gameOn && chase && A && A.game.active && A.game.heli) chaseCam(dt); else { gamepadNav(dt); earthNav(dt); controls.update(); }
   const viewDist = renderer.xr.isPresenting ? 1 / world.scale.x * 0.9 : CAVE && masterPose ? masterPose.scale * 40 : flying ? Math.max(30, camera.position.y - hT(camera.position.x + WM0 / 2, camera.position.z + HM0 / 2) * E) * 1.3 : camera.position.distanceTo(controls.target);
   { const nr = Math.min(20, Math.max(0.5, viewDist / 300)); if (Math.abs(nr - camera.near) > camera.near * 0.25) { camera.near = nr; camera.updateProjectionMatrix(); } }
   animateRain(dt);
   if (D && A && !CAVE) { const simDt = state && state.d ? Math.max(0, state.t - lastAgentSimT) : 0; if (state && state.d) lastAgentSimT = state.t;
     A.update(paused ? 0 : Math.min(0.25, (now - (window.__lastA || now)) / 1000 || dt), state && state.d ? state : null, paused ? 0 : simDt, gameOn && !renderer.xr.isPresenting ? heliInput() : null, { rain: state && state.d && !state.done ? rainRateIn(state.t) : 0, rate: !state || !state.d || state.done ? 1 : A.game.active ? 100 : playRate }); agentSnap = makeSnap(); updateHud(); } window.__lastA = now;
   if (D) { if (waterDirty) { updateWater(); rebuildSpawn(); waterDirty = false; } animateParticles(dt, viewDist); paintBuildings(); if (!CAVE) hiUpdate(now, viewDist); treeUpdate(now, viewDist); animateSignals(now, viewDist); updateDeposits(); renderAgents(agentSnap, viewDist, now); soundFrame(dt, viewDist); vrHudUpdate(now); if (!renderer.xr.isPresenting) updateLabels(viewDist); }
-  renderer.render(scene, camera); sendPose(now);
+  renderFrame(); sendPose(now);
   if (bc && !CAVE && agentSnap && now - lastAgentCast > 66) { lastAgentCast = now; try { bc.postMessage({ type: 'agents', site: SITE && SITE.id, snap: agentSnap }); } catch (e) {} }
+}
+function stereoTip() {   // in stereo, the info card sits under the circle in both eyes
+  const t = $('tip'), t2 = $('tip2'), v = $('viewer'); if (!vrStereo || t.style.display === 'none') { t2.classList.remove('on'); t2.style.display = 'none'; return; }
+  t.style.left = Math.max(4, v.clientWidth * 0.25 - t.offsetWidth / 2) + 'px'; t.style.top = (v.clientHeight * 0.5 + 16) + 'px';
+  t2.className = 'ov on ' + t.className; t2.innerHTML = t.innerHTML; t2.style.cssText = t.style.cssText + ';position:absolute;pointer-events:none;left:' + (v.clientWidth * 0.75 - t.offsetWidth / 2) + 'px'; t2.style.display = 'block';
 }
 function setupPick() {
   const cv = $('gl'); let down = null;
   cv.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; if (!$('tip').classList.contains('bld')) $('tip').style.display = 'none'; });
-  cv.addEventListener('pointerup', e => { if (!down || !D || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return;
-    const r = cv.getBoundingClientRect(), rc = new THREE.Raycaster(); rc.setFromCamera({ x: (e.clientX - r.left) / r.width * 2 - 1, y: -((e.clientY - r.top) / r.height) * 2 + 1 }, camera);
+  cv.addEventListener('pointerup', e => { if (vrWeb && vrStereo) setTimeout(stereoTip, 0); if (!down || !D || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return;
+    let ex = e.clientX, ey = e.clientY; if (vrWeb && vrStereo) { const r0 = cv.getBoundingClientRect(); ex = r0.left + r0.width / 2; ey = r0.top + r0.height / 2; }
+    const r = cv.getBoundingClientRect(), rc = new THREE.Raycaster(); rc.setFromCamera({ x: (ex - r.left) / r.width * 2 - 1, y: -((ey - r.top) / r.height) * 2 + 1 }, camera);
     const o = rc.ray.origin, d = rc.ray.direction; let hit = null;
     for (let s = 0; s < 40000; s += 8) { const px = o.x + d.x * s, py = o.y + d.y * s, pz = o.z + d.z * s, x = px + WM0 / 2, y = pz + HM0 / 2;
       if (x < 0 || y < 0 || x > D.WM || y > D.HM) { if (s > 2000 && py < 0) break; continue; } if (py <= hT(x, y) * E) { hit = [x, y]; break; } }
     let sHit = Infinity; if (hit) sHit = Math.hypot(hit[0] - WM0 / 2 - o.x, hT(hit[0], hit[1]) * E - o.y, hit[1] - HM0 / 2 - o.z);
-    if (!(gameOn && A && A.game.active) && !flying) { const bh = buildingHit(rc); if (bh && bh.distance <= sHit + 4) { $('tip').classList.remove('bld'); showBuilding(bh.b, e.clientX - r.left, e.clientY - r.top); return; } }
-    if (hit) { if (gameOn && A && A.game.active) { A.setTarget(hit[0], hit[1]); if (!chase) {} } else if (!flying) { $('tip').classList.remove('bld'); selectBuilding(-1); tip(hit[0], hit[1], e.clientX - r.left, e.clientY - r.top); } } });
+    if (!(gameOn && A && A.game.active) && (!flying || vrWeb)) { const bh = buildingHit(rc); if (bh && bh.distance <= sHit + 4) { $('tip').classList.remove('bld'); showBuilding(bh.b, ex - r.left, ey - r.top); return; } }
+    if (hit) { if (gameOn && A && A.game.active) { A.setTarget(hit[0], hit[1]); if (!chase) {} } else if (!flying || vrWeb) { $('tip').classList.remove('bld'); selectBuilding(-1); tip(hit[0], hit[1], ex - r.left, ey - r.top); } } });
 }
 const ftin = m => { const inch = Math.round(m * 39.37); return inch < 12 ? `${inch}″` : `${Math.floor(inch / 12)} ft ${inch % 12}″`; };
 const roadName = r => ({ motorway_link: 'Interstate ramp', trunk_link: 'Highway ramp', primary_link: 'Ramp', secondary_link: 'Ramp', tertiary_link: 'Ramp', motorway: 'Interstate', residential: 'Local street', unclassified: 'Local road', service: 'Service road' })[r] || r;
+// local site metres (x east, y south of the north-west corner) -> WGS84 latitude / longitude in decimal degrees (inverse UTM, NAD83/WGS84)
+function siteLL(x, y) {
+  const zone = D.utmZone || 15, E0 = D.origin[0] + x - 500000, N0 = D.origin[1] - y, a = 6378137, f = 1 / 298.257223563, k0 = 0.9996, e2 = f * (2 - f), ep2 = e2 / (1 - e2);
+  const M = N0 / k0, mu = M / (a * (1 - e2 / 4 - 3 * e2 * e2 / 64 - 5 * e2 ** 3 / 256)), e1 = (1 - Math.sqrt(1 - e2)) / (1 + Math.sqrt(1 - e2));
+  const p1 = mu + (3 * e1 / 2 - 27 * e1 ** 3 / 32) * Math.sin(2 * mu) + (21 * e1 * e1 / 16 - 55 * e1 ** 4 / 32) * Math.sin(4 * mu) + (151 * e1 ** 3 / 96) * Math.sin(6 * mu) + (1097 * e1 ** 4 / 512) * Math.sin(8 * mu);
+  const C1 = ep2 * Math.cos(p1) ** 2, T1 = Math.tan(p1) ** 2, N1 = a / Math.sqrt(1 - e2 * Math.sin(p1) ** 2), R1 = a * (1 - e2) / (1 - e2 * Math.sin(p1) ** 2) ** 1.5, Dd = E0 / (N1 * k0);
+  const lat = p1 - (N1 * Math.tan(p1) / R1) * (Dd * Dd / 2 - (5 + 3 * T1 + 10 * C1 - 4 * C1 * C1 - 9 * ep2) * Dd ** 4 / 24 + (61 + 90 * T1 + 298 * C1 + 45 * T1 * T1 - 252 * ep2 - 3 * C1 * C1) * Dd ** 6 / 720);
+  const lon = (Dd - (1 + 2 * T1 + C1) * Dd ** 3 / 6 + (5 - 2 * C1 + 28 * T1 - 3 * C1 * C1 + 8 * ep2 + 24 * T1 * T1) * Dd ** 5 / 120) / Math.cos(p1);
+  return [lat * 180 / Math.PI, (zone * 6 - 183) + lon * 180 / Math.PI];
+}
+const llHTML = (x, y) => { const [la, lo] = siteLL(x, y), t = `${la.toFixed(6)}, ${lo.toFixed(6)}`; return `<div class="ll"><span>Lat, long (decimal degrees)</span><b>${t}</b><button type="button" data-ll="${t}">Copy</button></div>`; };
+function wireCopy(el) { const b = el.querySelector('[data-ll]'); if (b) b.onclick = ev => { ev.stopPropagation(); const v = b.dataset.ll;
+  (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(() => { b.textContent = 'Copied'; }, () => { b.textContent = 'Select to copy'; }); }; }
 function tip(x, y, px, py) {
   const k = Math.min(D.H - 1, Math.floor(y / D.dx)) * D.W + Math.min(D.W - 1, Math.floor(x / D.dx));
   let near = null; for (const c of D.crossings) if (Math.hypot(c.x - x, c.y - y) < 60) near = c;
@@ -1733,7 +2016,7 @@ function tip(x, y, px, py) {
   h += `Ground ${(hT(x, y) * FT).toFixed(1)} ft above sea level`;
   if (state && state.d) { h += `<br>Water now: <b>${ftin(state.d[k])}</b>`; if (state.vx) { const sp = Math.hypot(state.vx[k], state.vy[k]); if (sp > 0.02) h += ` flowing <b>${(sp * FT).toFixed(1)} ft/s</b>`; }
     h += `<br>Peak so far: ${ftin(state.hmax[k])}`; if (state.tArr[k] >= 0) { h += `<br>Reached 6″ at ${clockLabel(state.tArr[k]).join(' ')}`; if (state.tDry && state.tDry[k] >= 0) h += `<br>Drained below 6″ at ${clockLabel(state.tDry[k]).join(' ')} (stood ${dur(state.tDry[k] - state.tArr[k])})`; else if (state.d[k] >= 0.15) h += `<br>Still ≥6″, for ${dur(state.t - state.tArr[k])} so far`; } }
-  const t = $('tip'), v = $('viewer'); t.innerHTML = h; t.style.display = 'block'; t.style.left = Math.min(px + 12, v.clientWidth - 260) + 'px'; t.style.top = Math.min(py + 12, v.clientHeight - 130) + 'px';
+  const t = $('tip'), v = $('viewer'); t.innerHTML = h + llHTML(x, y); wireCopy(t); t.style.display = 'block'; t.style.left = Math.min(px + 12, v.clientWidth - 260) + 'px'; t.style.top = Math.min(py + 12, v.clientHeight - 130) + 'px';
 }
 
 // ---------- scenario & simulation

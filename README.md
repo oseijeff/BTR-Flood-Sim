@@ -129,11 +129,32 @@ It loads three.js from cdn.jsdelivr.net, so the computer needs internet access (
 - **Map layer *How long it stood***: how many hours each place had ≥6″ of water (minutes → 48 h+). Hover a cell for when it drained;
   click a building for when it went over and back under 1 ft.
 
-## VR (WebXR)
-WebXR needs HTTPS (or localhost). Host the folder on any HTTPS static host (GitHub Pages, Netlify, an internal web server),
-open it in the headset's browser (e.g. Meta Quest Browser) and press **VR**. The model appears on a virtual table:
-squeeze a controller to grab, move and turn it; push the thumbstick forward/back to scale it, left/right to rotate;
-pull the trigger to switch layers (water now → velocity → peak depth → arrival → emergency access).
+## VR: in the browser and in a headset
+Press **VR**. What happens depends on where the page is open:
+- **In a VR headset's browser** (for example Meta Quest Browser), or desktop Chrome/Edge with a PC headset connected
+  (SteamVR or Quest Link): the page enters immersive VR. The model appears on a virtual table: squeeze a controller to grab,
+  move and turn it; push the thumbstick forward/back to scale it, left/right to rotate; use the floating menu (below) to switch layers. Headset VR needs the page on HTTPS (or localhost), so
+  host the folder on any HTTPS static host (GitHub Pages, Netlify, an internal web server).
+- **Anywhere else** (desktop, laptop, phone, tablet): the **VR view** opens in the page itself. The map fills the window and you
+  stand at eye level in the landscape. Drag to look around, or press **Tilt** on a phone or tablet and look around by moving the
+  device. Hold the on-screen arrows (or WASD, Space/C) to move; Up and Down change height. **Stereo** splits the screen into left-
+  and right-eye views for a phone VR viewer (Cardboard-style) and goes full screen. **Exit** (or Esc) returns to the map.
+- **Selecting things in VR.** In the VR view, tap or click a building or a spot to see its card (water depth, peak, coordinates);
+  the map layers (Water now, Velocity, Peak depth, Arrival time, How long it stood, Emergency access), the map tools and the
+  legend stay on screen, and **Controls** opens the location, storm, Run/Pause and the counts in a side panel. In **Stereo** a
+  circle marks the centre of each eye: a tap inspects what the circles are on, and the card shows in both eyes.
+- In a **headset**, a menu floats to the left of the table and an info card to the right. Point a controller at the menu and pull
+  the trigger to press a button (Run/Pause, Next area, each map layer, Satellite/Streets, Labels, Flow, Reset table, Clear info);
+  point at the model and pull the trigger to inspect a building or a spot: its card appears on the info panel and a red marker
+  shows where. In the rescue game the trigger still sends the helicopter.
+
+## Big map, phones and coordinates
+- The map fills the width of the window; the controls sit below it. **Full map** (in the map tools) fills the whole window;
+  Esc returns.
+- On a phone the map takes the screen, the map tools fold into the **☰ Map** button, the controls stack below the map, and the
+  buttons are sized for fingers. One finger pans, two fingers pinch-zoom and turn. Turn the phone sideways for a full-screen map.
+- Click or tap anywhere to see the latitude and longitude in decimal degrees (WGS84), with a **Copy** button; building cards show
+  the building's coordinates too.
 
 ## CAVE (browser)
 Keep one window as the control window. On the machine driving the walls, open the same page once per wall in the same
@@ -146,3 +167,13 @@ Make each wall window full screen on its projector. Walls follow the control win
 (synchronised with BroadcastChannel, so all windows must be on the same machine and browser). Press **CAVE** in the
 control window to enter the CAVE's size and head position. A game controller on the control machine moves the view.
 For multi‑PC CAVEs, head tracking or quad‑buffer stereo, use the Unity edition.
+
+## Navigation (like Google Earth Pro)
+- **Mouse**: left-drag grabs the ground and moves it (and glides on when you let go); the wheel zooms toward the point under the
+  cursor; right-drag up/down zooms; middle-drag, or Shift/Ctrl + left-drag, tilts and turns the view; double-click zooms in on a
+  spot, double right-click zooms out. Touch: one finger pans, two fingers pinch-zoom and turn.
+- **Keyboard**: arrows (or WASD in Unity) pan; Shift + arrows turn and tilt; Page Up / Page Down or + / − zoom; N = north up;
+  U = look straight down; R = reset (north up, straight down).
+- **On-screen controls** (left of the view): a compass that shows north (click it for north up), turn and tilt buttons, a
+  top-down button, and a zoom slider with + and −. A status bar at the top of the view shows the latitude/longitude and elevation
+  under the cursor, the eye altitude, tilt and heading. The turning point stays on the ground at the centre of the view.
